@@ -1,0 +1,28 @@
+services:
+  backend:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      CHROMA_PERSIST_DIRECTORY: data/chroma
+      EMBEDDING_PROVIDER: local
+      LLM_PROVIDER: mock
+      VECTOR_STORE_BACKEND: auto
+    volumes:
+      - ./data/chroma:/app/data/chroma
+
+  ui:
+    build: .
+    command: streamlit run ui/streamlit_app.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    environment:
+      CHROMA_PERSIST_DIRECTORY: data/chroma
+      EMBEDDING_PROVIDER: local
+      LLM_PROVIDER: mock
+      VECTOR_STORE_BACKEND: auto
+    depends_on:
+      - backend
+    volumes:
+      - ./data/chroma:/app/data/chroma
